@@ -1,0 +1,47 @@
+name: Unpack project source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pdf-reader-mvp-vercel-fixed.zip"
+      - ".github/workflows/unpack-project.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Unpack project into repository root
+        run: |
+          set -euo pipefail
+          test -f pdf-reader-mvp-vercel-fixed.zip
+          rm -rf /tmp/ksr-unpack
+          mkdir -p /tmp/ksr-unpack
+          unzip -q pdf-reader-mvp-vercel-fixed.zip -d /tmp/ksr-unpack
+          test -f /tmp/ksr-unpack/pdf-reader-mvp-vercel/package.json
+          cp -a /tmp/ksr-unpack/pdf-reader-mvp-vercel/. .
+          rm -f pdf-reader-mvp-vercel-fixed.zip
+          find . -maxdepth 2 -type f | sort
+
+      - name: Commit extracted source
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted source changes to commit."
+          else
+            git commit -m "Unpack Next.js project source for Vercel"
+            git push origin HEAD:main
+          fi
