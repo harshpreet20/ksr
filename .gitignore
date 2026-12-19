@@ -1,0 +1,24 @@
+# Dependencies
+/node_modules
+
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
+
+# Env files (never commit real API keys!)
+.env
+.env.local
+.env.*.local
+
+# Generated PDF.js worker (re-created on npm install via postinstall)
+/public/pdf.worker.min.mjs
+
+# Misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
